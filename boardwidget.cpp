@@ -5,16 +5,22 @@
 #include<QPainter>
 #include<QPaintEvent>
 #include<QRectF>
+#include<QDebug>
+#include<QKeyEvent>
+#include<QMouseEvent>
 
 BoardWidget::BoardWidget(QWidget *parent)
     : QWidget{parent}
 {
     setMinimumSize(400,400);
+    setFocusPolicy(Qt::StrongFocus);
 }
 
 QColor colorFor(int value)
 {
     switch(value){
+    case 0:
+        return QColor(0xcd,0xc1,0xb4);
     case 2:
         return QColor(0xee,0xe4,0xda);
     case 4:
@@ -35,12 +41,6 @@ void BoardWidget::paintEvent(QPaintEvent*event)
     painter.setRenderHint(QPainter::Antialiasing,true);
 
     painter.fillRect(rect(),QColor(0xfa,0xf8,0xef));
-    int board[4][4]={
-        {2,0,0,0},
-        {0,4,0,0},
-        {0,0,8,0},
-        {0,0,0,16}
-    };
 
     const qreal side=qMin(width(),height());
     const qreal left=(width()-side)/2.0;
@@ -61,18 +61,60 @@ void BoardWidget::paintEvent(QPaintEvent*event)
             const qreal y=top+margin+r*(cellSize+gap);
             const QRectF cellRect(x,y,cellSize,cellSize);
 
+            const int value=m_board.at(r,c);
+
             painter.setPen(Qt::NoPen);
-            painter.setBrush(colorFor(board[r][c]));
+            painter.setBrush(colorFor(value));
             painter.drawRoundedRect(cellRect,cellSize*0.08,cellSize*0.08);
 
-            if(board[r][c]!=0)
+            if(value!=0)
             {
-                painter.setPen(board[r][c]<=4?QColor(0x77,0x6e,0x65):Qt::white);
-                painter.drawText(cellRect,Qt::AlignCenter,QString::number(board[r][c]));
+                painter.setPen(value<=4?QColor(0x77,0x6e,0x65):Qt::white);
+                painter.drawText(cellRect,Qt::AlignCenter,QString::number(value));
             }
-
-            painter.setBrush(QColor(0xcd,0xc1,0xb4));
 
         }
     }
+}
+
+void BoardWidget::keyPressEvent(QKeyEvent *event)
+{
+    switch (event->key()) {
+    case Qt::Key_Left:
+    case Qt::Key_A:
+        qDebug() << "Left";
+        break;
+    case Qt::Key_Right:
+    case Qt::Key_D:
+        qDebug() << "Right";
+        break;
+    case Qt::Key_Up:
+    case Qt::Key_W:
+        qDebug() << "Up";
+        break;
+    case Qt::Key_Down:
+    case Qt::Key_S:
+        qDebug() << "Down";
+        break;
+    default:
+        QWidget::keyPressEvent(event);
+    }
+}
+
+void BoardWidget::mousePressEvent(QMouseEvent *event)
+{
+    m_pressPos=event->position().toPoint();
+}
+
+void BoardWidget::mouseReleaseEvent(QMouseEvent *event)
+{
+    const QPoint delta = event->position().toPoint() - m_pressPos;
+
+    if (qAbs(delta.x()) < 30 && qAbs(delta.y()) < 30)
+        return;
+
+    if (qAbs(delta.x()) > qAbs(delta.y()))
+        qDebug() << (delta.x() > 0 ? "Right" : "Left");
+    else
+        qDebug() << (delta.y() > 0 ? "Down" : "Up");
 }

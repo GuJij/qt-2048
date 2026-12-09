@@ -12,6 +12,7 @@ qt_add_executable(2048
     mainwindow.h
     mainwindow.ui
     boardwidget.h boardwidget.cpp
+    board.h board.cpp
 )
 
 target_link_libraries(2048
