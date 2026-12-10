@@ -82,8 +82,13 @@ void BoardWidget::keyPressEvent(QKeyEvent *event)
     switch (event->key()) {
     case Qt::Key_Left:
     case Qt::Key_A:
-        qDebug() << "Left";
+    {
+        const bool moved = m_board.move(Direction::Left);
+        qDebug() << "moved" << moved << "score" << m_board.score();
+        if (moved)
+            update();
         break;
+    }
     case Qt::Key_Right:
     case Qt::Key_D:
         qDebug() << "Right";

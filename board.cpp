@@ -71,6 +71,48 @@ void Board::spawnTile()
 
 bool Board::move(Direction dir)
 {
-    Q_UNUSED(dir);
-    return false;
+    if(dir!=Direction::Left)
+        return false;
+
+    bool moved=false;
+    for(int r=0;r<4;++r)
+    {
+        int temp[4]={0,0,0,0};
+        int count = 0;
+        for(int c=0;c<4;++c)
+        {
+            if(grid[r][c]!=0)
+                temp[count++]=grid[r][c];
+        }
+
+        int result[4]={0,0,0,0};
+        int out=0;
+        int i=0;
+
+        while(i<count)
+        {
+            if(i+1<count&&temp[i]==temp[i+1])
+            {
+                result[out++]=temp[i]*2;
+                m_score+=temp[i]*2;
+                i+=2;
+            }
+            else
+            {
+                result[out++]=temp[i];
+                i+=1;
+            }
+        }
+
+        for(int c=0;c<4;++c)
+        {
+            if(grid[r][c]!=result[c])
+            {
+                moved=true;
+            }
+            grid[r][c]=result[c];
+        }
+    }
+
+    return moved;
 }
