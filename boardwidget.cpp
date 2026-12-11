@@ -8,6 +8,7 @@
 #include<QDebug>
 #include<QKeyEvent>
 #include<QMouseEvent>
+#include<QMessageBox>
 
 BoardWidget::BoardWidget(QWidget *parent)
     : QWidget{parent}
@@ -29,8 +30,22 @@ QColor colorFor(int value)
         return QColor(0xf2,0xb1,0x79);
     case 16:
         return QColor(0xf5,0x95,0x63);
+    case 32:
+        return QColor(0xf6, 0x7c, 0x5f);
+    case 64:
+        return QColor(0xf6, 0x5e, 0x3b);
+    case 128:
+        return QColor(0xed, 0xcf, 0x72);
+    case 256:
+        return QColor(0xed, 0xcc, 0x61);
+    case 512:
+        return QColor(0xed, 0xc8, 0x50);
+    case 1024:
+        return QColor(0xed, 0xc5, 0x3f);
+    case 2048:
+        return QColor(0xed, 0xc2, 0x2e);
     default:
-        return QColor(Qt::white);
+        return QColor(0x3c, 0x3a, 0x32);
     }
 }
 
@@ -77,29 +92,53 @@ void BoardWidget::paintEvent(QPaintEvent*event)
     }
 }
 
+void BoardWidget::handleMove(Direction dir)
+{
+    const bool moved=m_board.move(dir);
+
+    if(moved)
+    {
+        m_board.spawnTile();
+        update();
+    }
+
+    if(QWidget *w=window())
+        w->setWindowTitle(QString("2048 分数：%1").arg(m_board.score()));
+    if (m_board.hasWon() && !m_winShown)
+    {
+        m_winShown = true;
+        QMessageBox::information(this, "胜利", "你拼出了 2048！可以继续挑战。");
+    }
+    if(!m_board.canMove())
+    {
+        QMessageBox::information(this, "游戏结束", QString("没有可移动的格子了，得分：%1") .arg(m_board.score()));
+        m_board.reset();
+        m_winShown = false;
+        update();
+
+        if (QWidget *w = window())
+            w->setWindowTitle(QString("2048 分数：%1").arg(m_board.score()));
+    }
+}
+
 void BoardWidget::keyPressEvent(QKeyEvent *event)
 {
     switch (event->key()) {
     case Qt::Key_Left:
     case Qt::Key_A:
-    {
-        const bool moved = m_board.move(Direction::Left);
-        qDebug() << "moved" << moved << "score" << m_board.score();
-        if (moved)
-            update();
+        handleMove(Direction::Left);
         break;
-    }
     case Qt::Key_Right:
     case Qt::Key_D:
-        qDebug() << "Right";
+        handleMove(Direction::Right);
         break;
     case Qt::Key_Up:
     case Qt::Key_W:
-        qDebug() << "Up";
+        handleMove(Direction::Up);
         break;
     case Qt::Key_Down:
     case Qt::Key_S:
-        qDebug() << "Down";
+        handleMove(Direction::Down);
         break;
     default:
         QWidget::keyPressEvent(event);

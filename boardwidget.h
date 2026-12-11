@@ -21,9 +21,12 @@ protected:
     void mouseReleaseEvent(QMouseEvent *event) override;
 
 private:
+    void handleMove(Direction event);
+
     Board m_board;
     QPoint m_pressPos;
 
+    bool m_winShown = false;
 };
 
 

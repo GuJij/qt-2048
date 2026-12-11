@@ -15,12 +15,14 @@ public:
     Board();
 
     void reset();
+    void spawnTile();
     bool move(Direction dir);
     int at(int r,int c) const;
     int score() const;
+    bool canMove() const;
+    bool hasWon() const;
 
 private:
-    void spawnTile();
 
     int grid[4][4];
     int m_score;
